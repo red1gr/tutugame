@@ -1,7 +1,7 @@
 # TUTUGAME WEBSITE 
 
-[![GitHub issues](https://img.shields.io/github/issues/red1gr/TUTUGAME?style=for-the-badge&logo=github&logoColor=white)](https://github.com/red1gr/TUTUGAME/issues)
-[![GitHub license](https://img.shields.io/github/license/red1gr/TUTUGAME?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
+[![GitHub issues](https://img.shields.io/github/issues/red1gr/tutugame?style=for-the-badge&logo=github&logoColor=white)](https://github.com/red1gr/tutugame/issues)
+[![GitHub license](https://img.shields.io/github/license/red1gr/tutugame?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
 
 ## OVERVIEW
 
