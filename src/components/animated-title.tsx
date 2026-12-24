@@ -1,16 +1,17 @@
 import gsap from "gsap";
-import { PropsWithChildren, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import { cn } from "@/lib/utils";
 
 interface AnimatedTitleProps {
   containerClass?: string;
+  children?: string;
 }
 
 export const AnimatedTitle = ({
   children,
   containerClass,
-}: PropsWithChildren<AnimatedTitleProps>) => {
+}: AnimatedTitleProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,23 +38,20 @@ export const AnimatedTitle = ({
 
   return (
     <div ref={containerRef} className={cn("animated-title", containerClass)}>
-      {children
-        ?.toString()
-        .split("<br />")
-        .map((line) => (
-          <h1
-            key={line}
-            className="flex-center max-w-full flex-wrap gap-2 px-10 md:gap-3"
-          >
-            {line.split(" ").map((word) => (
-              <span
-                key={`${line}-${word}`}
-                className="animated-word"
-                dangerouslySetInnerHTML={{ __html: word }}
-              />
-            ))}
-          </h1>
-        ))}
+      {children?.split("<br />").map((line) => (
+        <h1
+          key={line}
+          className="flex-center max-w-full flex-wrap gap-2 px-10 md:gap-3"
+        >
+          {line.split(" ").map((word) => (
+            <span
+              key={`${line}-${word}`}
+              className="animated-word"
+              dangerouslySetInnerHTML={{ __html: word }}
+            />
+          ))}
+        </h1>
+      ))}
     </div>
   );
 };

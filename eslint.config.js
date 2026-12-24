@@ -25,7 +25,7 @@ export default tseslint.config(
       },
     },
   },
-  { ignores: ["dist"] },
+  { ignores: ["dist", "build", "supabase"] },
   {
     extends: [
       js.configs.recommended,

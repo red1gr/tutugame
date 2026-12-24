@@ -1,5 +1,5 @@
-import { FaDiscord, FaBook, FaYoutube ,FaShoppingCart} from "react-icons/fa";
-import {  } from "react-icons/fa6";
+import { FaDiscord, FaBook, FaYoutube, FaShoppingCart } from "react-icons/fa";
+import {} from "react-icons/fa6";
 
 export const NAV_ITEMS = [
   { label: "RDSTORE", href: "https://rdstorefivem.com/" },
@@ -29,4 +29,3 @@ export const SOCIAL_LINKS = [
     icon: FaYoutube,
   },
 ] as const;
-

@@ -1,4 +1,4 @@
-import Game from "./components/game"; 
+import Game from "./components/game";
 
 const App = () => {
   return (
@@ -6,7 +6,6 @@ const App = () => {
       <main>
         <Game />
       </main>
-
     </div>
   );
 };
