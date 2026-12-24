@@ -555,24 +555,13 @@ const VaultGame = () => {
     setTimeout(() => setNotification(null), 3000);
   };
 
+  // The webhook URL stays on the server: see supabase/functions/discord-log.
   const logToDiscord = async (action: string, details: string) => {
-    const webhookUrl = import.meta.env.VITE_DISCORD_WEBHOOK_URL;
-    if (!webhookUrl) return;
-    fetch(webhookUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        embeds: [{
-          title: `VAULT LOG: ${action}`,
-          color: parseInt(theme.hex.replace('#', ''), 16),
-          fields: [
-            { name: 'AGENT', value: currentUserName, inline: true },
-            { name: 'DETAILS', value: details, inline: false },
-          ],
-          footer: { text: 'VAULT PROTOCOL ACTIVE' },
-        }],
-      }),
-    }).catch(() => {});
+    await supabase.functions
+      .invoke('discord-log', {
+        body: { action, details, color: parseInt(theme.hex.replace('#', ''), 16) },
+      })
+      .catch(() => {});
   };
 
   useEffect(() => {
@@ -595,7 +584,7 @@ const VaultGame = () => {
   }, []);
 
   const handleLogout = async () => {
-    logToDiscord('DISCONNECT', 'Agent initiated logout.');
+    await logToDiscord('DISCONNECT', 'Agent initiated logout.');
     await supabase.auth.signOut();
     setStep('auth');
   };

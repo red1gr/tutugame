@@ -83,10 +83,13 @@ Before you begin, ensure you have the following installed:
     ```
     VITE_SUPABASE_URL="YOUR_SUPABASE_PROJECT_URL"
     VITE_SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_PUBLIC_KEY"
-    VITE_DISCORD_WEBHOOK_URL="YOUR_DISCORD_WEBHOOK_URL" # Optional, for live logging
     ```
     *   **Supabase Project URL & Anon Key**: Find these in your Supabase project settings under "API".
-    *   **Discord Webhook URL**: Create a webhook in your Discord server's channel settings.
+    *   **Discord Webhook URL** (optional): never put it in `.env`. Store it as a Supabase secret and deploy the function:
+    ```bash
+    supabase secrets set DISCORD_WEBHOOK_URL="YOUR_DISCORD_WEBHOOK_URL"
+    supabase functions deploy discord-log
+    ```
 
 4.  **Database setup (Supabase)**
     TUTUGAME relies on Supabase for its backend. You'll need to set up tables and RLS policies in your Supabase project according to the application's data models. Refer to the Supabase documentation or any schema definitions within the project (e.g., `supabase/schema.sql` if present, though not explicitly detected in this analysis) to configure your tables correctly.
@@ -113,7 +116,6 @@ A `.env.example` file is provided, which you should copy to `.env` and populate.
 | :-------------------------- | :-------------------------------------------------------- | :------------------------------------- | :------- |
 | `VITE_SUPABASE_URL`        | Your Supabase project URL.                              | `https://xyzcompany.supabase.co`    | Yes      |
 | `VITE_SUPABASE_ANON_KEY`   | Your Supabase "anon public" key.                         | `eyJ...`                            | Yes      |
-| `VITE_DISCORD_WEBHOOK_URL` | Discord webhook URL for live mission event logging.      | `https://discord.com/api/webhooks/` | No       |
 
 ### CONFIGURATION FILES
 
