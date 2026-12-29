@@ -35,7 +35,7 @@ with a partner.
 | Area     | Tools                                     |
 | :------- | :---------------------------------------- |
 | Frontend | React 19, TypeScript, Vite                |
-| Styling  | Tailwind CSS, Framer Motion               |
+| Styling  | Tailwind CSS                              |
 | Backend  | Supabase (Auth, Postgres, Realtime, Edge) |
 | Quality  | ESLint, Prettier, Vitest, GitHub Actions  |
 
