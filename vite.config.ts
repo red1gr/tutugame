@@ -1,7 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
   resolve: {
@@ -12,5 +11,15 @@ export default defineConfig({
   base: "./",
   build: {
     outDir: "build",
+    rollupOptions: {
+      output: {
+        // Libraries change rarely, so browsers can keep them cached.
+        manualChunks: {
+          react: ["react", "react-dom"],
+          supabase: ["@supabase/supabase-js"],
+          motion: ["framer-motion"],
+        },
+      },
+    },
   },
 });
