@@ -44,7 +44,12 @@ create policy "Signed-in players read quests"
 
 create policy "Players create their own quests"
   on public.quests for insert to authenticated
-  with check (created_by = auth.uid());
+  with check (
+    created_by = auth.uid()
+    and not is_claimed
+    and claimed_by is null
+    and points in (10, 25, 50)
+  );
 
 -- Claiming, reacting and commenting change other players' rows.
 create policy "Signed-in players update quests"
@@ -53,6 +58,66 @@ create policy "Signed-in players update quests"
 create policy "Only the creator deletes a quest"
   on public.quests for delete to authenticated
   using (created_by = auth.uid());
+
+-- Row Level Security decides who may touch a row. This trigger decides what
+-- they may change in it.
+create or replace function public.guard_quest_update()
+returns trigger language plpgsql as $$
+declare
+  me text := upper(coalesce(
+    nullif(auth.jwt() -> 'user_metadata' ->> 'full_name', ''),
+    auth.jwt() ->> 'email',
+    'AGENT'
+  ));
+begin
+  if (new.id, new.created_by, new.created_at, new.room_code, new.goal,
+      new.penalty, new.points, new.difficulty, new.category, new.expires_at)
+    is distinct from
+     (old.id, old.created_by, old.created_at, old.room_code, old.goal,
+      old.penalty, old.points, old.difficulty, old.category, old.expires_at)
+     and old.created_by is distinct from auth.uid() then
+    raise exception 'Only the creator can edit a mission';
+  end if;
+
+  if new.points is distinct from old.points then
+    raise exception 'Points are fixed when a mission is created';
+  end if;
+
+  if new.is_archived is distinct from old.is_archived
+     and old.created_by is distinct from auth.uid()
+     and not coalesce(old.expires_at <= now(), false) then
+    raise exception 'Only expired missions can be archived';
+  end if;
+
+  if old.is_claimed then
+    if (new.is_claimed, new.claimed_by, new.duo_partner)
+      is distinct from (old.is_claimed, old.claimed_by, old.duo_partner) then
+      raise exception 'Mission is already claimed';
+    end if;
+    if new.partner_confirmed is distinct from old.partner_confirmed
+       and old.duo_partner is distinct from me then
+      raise exception 'Only the invited partner can confirm';
+    end if;
+  elsif new.is_claimed then
+    if new.claimed_by is distinct from me or new.duo_partner = me then
+      raise exception 'Claim missions in your own name';
+    end if;
+    if new.partner_confirmed and new.duo_partner is not null then
+      raise exception 'Only the invited partner can confirm';
+    end if;
+  elsif (new.claimed_by, new.duo_partner, new.partner_confirmed)
+    is distinct from
+     (old.claimed_by, old.duo_partner, old.partner_confirmed) then
+    raise exception 'Claim the mission first';
+  end if;
+
+  return new;
+end $$;
+
+drop trigger if exists guard_quest_update on public.quests;
+create trigger guard_quest_update
+  before update on public.quests
+  for each row execute function public.guard_quest_update();
 
 -- Live updates
 do $$

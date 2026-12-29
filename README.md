@@ -79,8 +79,11 @@ cp .env.example .env   # add your project URL and anon key
 npm run dev
 ```
 
-The database setup is in [`supabase/schema.sql`](supabase/schema.sql). It lets
-only a mission's creator delete it, but any signed-in player can edit missions.
+The database setup is in [`supabase/schema.sql`](supabase/schema.sql), and its
+security rules are tested. Only the creator can edit or delete a mission, and
+players can only claim in their own name. Known limits: rooms are not private,
+reactions and comments can be overwritten, and players are matched by display
+name, which they can change.
 
 For the optional Discord log:
 
