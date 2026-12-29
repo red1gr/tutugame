@@ -1,53 +1,79 @@
+<div align="center">
+
 # TUTUGAME
 
-A gamified mission board. Players join a shared room, deploy goals with a
-penalty attached, complete them solo or as a duo, and climb a live leaderboard.
+**Turn goals into missions. Complete them, earn points, climb the leaderboard.**
+
+[![CI](https://github.com/red1gr/tutugame/actions/workflows/ci.yml/badge.svg)](https://github.com/red1gr/tutugame/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
+![Mission board with leaderboard](docs/board.png)
+
+</div>
+
+> **Status:** this project is no longer actively maintained. It stays public as
+> a portfolio piece.
+
+## Overview
+
+TUTUGAME is a real-time mission board for small groups. Players join a room with
+a shared code, set goals with a penalty attached, and complete them alone or
+with a partner.
 
 ## Features
 
-- Google sign-in through Supabase Auth
-- Rooms shared by a code, synced in real time
-- Difficulty-based points, optional time limits and ranks
-- Duo missions that need the partner's confirmation
-- Reactions, comments and six color themes
-- Optional Discord activity log through a Supabase Edge Function
+- **Shared rooms** synced in real time
+- **Points and ranks** based on difficulty, from Recruit to Legend
+- **Duo missions** that need the partner's confirmation
+- **Timed missions** that move to the archive when they expire
+- **Reactions and comments** on every mission
+- **Six color themes**, remembered between visits
+- **Discord activity log** that keeps the webhook on the server
 
 ## Tech stack
 
-React 19, TypeScript, Vite, Tailwind CSS, Framer Motion and Supabase.
+| Area     | Tools                                     |
+| :------- | :---------------------------------------- |
+| Frontend | React 19, TypeScript, Vite                |
+| Styling  | Tailwind CSS, Framer Motion               |
+| Backend  | Supabase (Auth, Postgres, Realtime, Edge) |
+| Quality  | ESLint, Prettier, Vitest, GitHub Actions  |
 
-## Getting started
+## Architecture
 
-Requires Node.js 22.12 or newer.
+```mermaid
+flowchart LR
+  UI[Components] --> Hooks
+  Hooks --> Domain[Domain rules]
+  Hooks --> API[API layer]
+  API --> Supabase[(Supabase)]
+  API --> Edge[Edge Function] --> Discord
+```
+
+```text
+src/features/vault/
+  api/          Every call to Supabase
+  domain/       Scoring, ranks and board rules (unit tested)
+  hooks/        State and side effects
+  components/   Presentation
+```
+
+## Running locally
+
+Requires Node.js 22.12+ and a Supabase project with Google sign-in enabled.
 
 ```bash
 git clone https://github.com/red1gr/tutugame.git
 cd tutugame
 npm ci
-cp .env.example .env
+cp .env.example .env   # add your project URL and anon key
 npm run dev
 ```
 
-| Variable                 | Description                   |
-| :----------------------- | :---------------------------- |
-| `VITE_SUPABASE_URL`      | Supabase project URL          |
-| `VITE_SUPABASE_ANON_KEY` | Supabase anonymous (anon) key |
+The database setup is in [`supabase/schema.sql`](supabase/schema.sql). It lets
+only a mission's creator delete it, but any signed-in player can edit missions.
 
-Enable the Google provider under Authentication in your Supabase project.
-
-## Database
-
-Run [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL Editor. It
-creates the `quests` table, enables Realtime and sets Row Level Security:
-
-- Only signed-in players can read and write.
-- Only the creator of a mission can delete it.
-- Any signed-in player can still update any mission, in any room. Tighten this
-  with database functions before opening the app to people you do not trust.
-
-## Discord logging (optional)
-
-The webhook URL is a server-side secret. Never put it in `.env`.
+For the optional Discord log:
 
 ```bash
 supabase secrets set DISCORD_WEBHOOK_URL="<webhook url>"
@@ -56,28 +82,22 @@ supabase functions deploy discord-log
 
 ## Scripts
 
-| Command           | Description                        |
-| :---------------- | :--------------------------------- |
-| `npm run dev`     | Start the development server       |
-| `npm run build`   | Type-check and build into `build/` |
-| `npm run preview` | Serve the production build         |
-| `npm test`        | Run unit tests                     |
-| `npm run lint`    | Lint with ESLint                   |
-| `npm run format`  | Check formatting with Prettier     |
+| Command          | Description          |
+| :--------------- | :------------------- |
+| `npm run dev`    | Development server   |
+| `npm run build`  | Type-check and build |
+| `npm test`       | Unit tests           |
+| `npm run lint`   | ESLint               |
+| `npm run format` | Prettier check       |
 
-## Project structure
+<details>
+<summary>Sign-in screen</summary>
 
-```text
-src/
-  app.tsx                 Application shell
-  features/vault/
-    api/                  Supabase access
-    domain/               Scoring and quest rules
-    hooks/                React state and side effects
-    components/           UI
-    VaultPage.tsx         Screen composition
-supabase/functions/       Edge Functions
-```
+![Sign-in screen](docs/login.png)
+
+</details>
+
+<sub>Screenshots use demo data.</sub>
 
 ## License
 
