@@ -1,14 +1,17 @@
 import type { Quest } from "../types";
 import { questPoints } from "./quest";
 
+/** A quest counts once it is claimed and, for duos, confirmed. */
+export const isCompleted = (q: Quest) =>
+  Boolean(q.is_claimed && q.partner_confirmed);
+
+export const isParticipant = (q: Quest, name: string) =>
+  q.claimed_by === name || q.duo_partner === name;
+
 export const getScores = (quests: Quest[]) =>
-  quests
-    .filter((q) => q.is_claimed && q.partner_confirmed)
-    .reduce((acc: Record<string, number>, q) => {
-      const add = (name: string) => {
-        acc[name] = (acc[name] ?? 0) + questPoints(q);
-      };
-      if (q.claimed_by) add(q.claimed_by);
-      if (q.duo_partner) add(q.duo_partner);
-      return acc;
-    }, {});
+  quests.filter(isCompleted).reduce((acc: Record<string, number>, q) => {
+    for (const name of new Set([q.claimed_by, q.duo_partner])) {
+      if (name) acc[name] = (acc[name] ?? 0) + questPoints(q);
+    }
+    return acc;
+  }, {});

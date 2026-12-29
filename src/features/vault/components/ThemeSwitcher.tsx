@@ -18,6 +18,8 @@ export const ThemeSwitcher = ({
       {Object.values(THEMES).map((t) => (
         <button
           key={t.id}
+          aria-label={`Use ${t.id} theme`}
+          aria-pressed={theme.id === t.id}
           onClick={() => onChange(t)}
           className={`h-7 w-7 rounded-full border-2 transition-all ${theme.id === t.id ? "scale-110 border-white" : "border-transparent opacity-40 hover:opacity-100"}`}
           style={{ backgroundColor: t.hex }}

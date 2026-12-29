@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export const MissionTimer = ({ startTime }: { startTime: string }) => {
   const [elapsed, setElapsed] = useState("");
@@ -27,6 +27,10 @@ export const CountdownTimer = ({
 }) => {
   const [remaining, setRemaining] = useState("");
   const [critical, setCritical] = useState(false);
+  const onExpireRef = useRef(onExpire);
+  useEffect(() => {
+    onExpireRef.current = onExpire;
+  }, [onExpire]);
   useEffect(() => {
     const interval = setInterval(() => {
       const diff = Math.floor(
@@ -34,7 +38,7 @@ export const CountdownTimer = ({
       );
       if (diff <= 0) {
         setRemaining("EXPIRED");
-        onExpire();
+        onExpireRef.current();
         clearInterval(interval);
         return;
       }
@@ -44,7 +48,7 @@ export const CountdownTimer = ({
       setCritical(diff < 60);
     }, 1000);
     return () => clearInterval(interval);
-  }, [expiresAt, onExpire]);
+  }, [expiresAt]);
   return (
     <span
       className={`font-mono text-xs font-black tracking-widest ${critical ? "animate-pulse text-red-500" : "text-amber-400"}`}

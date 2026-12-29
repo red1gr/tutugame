@@ -17,6 +17,7 @@ export const CommentDrawer = ({
   onUpdate: () => void;
 }) => {
   const [text, setText] = useState("");
+  const [failed, setFailed] = useState(false);
   const comments: Comment[] = quest.comments ?? [];
 
   const postComment = async () => {
@@ -28,7 +29,11 @@ export const CommentDrawer = ({
       text: text.trim().toUpperCase(),
       created_at: new Date().toISOString(),
     };
-    await updateQuest(quest.id, { comments: [...comments, newComment] });
+    const { error } = await updateQuest(quest.id, {
+      comments: [...comments, newComment],
+    });
+    setFailed(Boolean(error));
+    if (error) return;
     setText("");
     onUpdate();
   };
@@ -54,6 +59,7 @@ export const CommentDrawer = ({
           </h3>
           <button
             onClick={onClose}
+            aria-label="Close comments"
             className="font-black opacity-40 hover:opacity-100"
           >
             X
@@ -82,6 +88,11 @@ export const CommentDrawer = ({
             </div>
           ))}
         </div>
+        {failed && (
+          <p role="alert" className="text-[10px] font-black text-red-400">
+            COULD NOT SEND, TRY AGAIN
+          </p>
+        )}
         <div className="flex gap-2">
           <input
             className="flex-1 rounded-[8px] border border-white/10 bg-white/5 px-4 py-3 text-sm font-black uppercase outline-none focus:border-white/30"

@@ -43,19 +43,26 @@ export const useQuests = ({
   const secureBounty = async (id: string, isDuo: boolean, partner: string) => {
     const q = quests.find((q) => q.id === id);
     if (!q || q.is_claimed) return;
+    const partnerName = partner.trim().toUpperCase();
+    if (isDuo && partnerName === currentUserName) {
+      onNotify("PICK ANOTHER PARTNER");
+      return;
+    }
     const update: Partial<Quest> = {
       is_claimed: true,
       claimed_by: currentUserName,
       claimant_avatar: userMeta(user).avatar_url ?? "",
     };
     if (isDuo) {
-      update.duo_partner = partner.toUpperCase();
+      update.duo_partner = partnerName;
       update.partner_confirmed = false;
     } else {
       update.partner_confirmed = true;
     }
     const { error } = await api.claimQuest(id, update);
-    if (!error) {
+    if (error) {
+      onNotify("COULD NOT SECURE MISSION");
+    } else {
       onNotify(isDuo ? `DUO REQUEST SENT TO ${partner}` : "MISSION SECURED");
       void logToDiscord(
         theme,
@@ -69,14 +76,14 @@ export const useQuests = ({
   };
 
   const confirmDuo = async (id: string) => {
-    await api.updateQuest(id, { partner_confirmed: true });
-    onNotify("DUO CONFIRMED");
+    const { error } = await api.updateQuest(id, { partner_confirmed: true });
+    onNotify(error ? "COULD NOT CONFIRM DUO" : "DUO CONFIRMED");
     await syncData();
   };
 
   const terminateBounty = async (id: string) => {
-    await api.deleteQuest(id);
-    onNotify("MISSION TERMINATED");
+    const { error } = await api.deleteQuest(id);
+    onNotify(error ? "COULD NOT TERMINATE MISSION" : "MISSION TERMINATED");
     await syncData();
   };
 
@@ -88,7 +95,8 @@ export const useQuests = ({
     reactions[label] = users.includes(currentUserName)
       ? users.filter((name) => name !== currentUserName)
       : [...users, currentUserName];
-    await api.updateQuest(id, { reactions });
+    const { error } = await api.updateQuest(id, { reactions });
+    if (error) onNotify("COULD NOT SAVE REACTION");
     await syncData();
   };
 

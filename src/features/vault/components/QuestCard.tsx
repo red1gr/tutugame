@@ -212,6 +212,7 @@ export const QuestCard = ({
         )}
         <button
           onClick={() => onTerminate(q.id)}
+          aria-label="Delete mission"
           className="ml-auto rounded-[8px] bg-white/5 px-5 py-4 text-xs font-black uppercase transition-all hover:bg-red-600"
         >
           X

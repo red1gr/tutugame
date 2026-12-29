@@ -19,7 +19,7 @@ export const DeployForm = ({ theme, roomKey, onNotify }: Props) => {
   const [timedMins, setTimedMins] = useState(5);
 
   const deploy = async () => {
-    if (!goal || !penalty) return;
+    if (!goal.trim() || !penalty.trim()) return;
     const pts = DIFFICULTY_CONFIG[difficulty].points;
     const expiresAt = timed
       ? new Date(Date.now() + timedMins * 60000).toISOString()
@@ -33,7 +33,9 @@ export const DeployForm = ({ theme, roomKey, onNotify }: Props) => {
       points: pts,
       expires_at: expiresAt,
     });
-    if (!error) {
+    if (error) {
+      onNotify("COULD NOT DEPLOY MISSION");
+    } else {
       setGoal("");
       setPenalty("");
       onNotify("NEW MISSION DEPLOYED");

@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { getRank, questPoints } from "../domain/quest";
+import { isCompleted, isParticipant } from "../domain/scores";
 import type { Quest, Theme } from "../types";
 
 export const PlayerProfileModal = ({
@@ -13,7 +14,9 @@ export const PlayerProfileModal = ({
   onClose: () => void;
   theme: Theme;
 }) => {
-  const completed = quests.filter((q) => q.is_claimed && q.claimed_by === name);
+  const completed = quests.filter(
+    (q) => isCompleted(q) && isParticipant(q, name)
+  );
   const totalPts = completed.reduce((s, q) => s + questPoints(q), 0);
   const rank = getRank(totalPts);
   const duoMissions = completed.filter((q) => q.duo_partner).length;
@@ -47,6 +50,7 @@ export const PlayerProfileModal = ({
           </h2>
           <button
             onClick={onClose}
+            aria-label="Close profile"
             className="text-lg font-black opacity-40 hover:opacity-100"
           >
             X
