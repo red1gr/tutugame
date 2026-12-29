@@ -1,7 +1,7 @@
 import { useState, type ComponentProps } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CATEGORY_CONFIG, DIFFICULTY_CONFIG } from "../constants";
-import { isPast, questPoints } from "../lib/utils";
+import { isPast, questPoints } from "../domain/quest";
 import type { Category, Difficulty, Quest, Theme } from "../types";
 import { QuestCard } from "./QuestCard";
 

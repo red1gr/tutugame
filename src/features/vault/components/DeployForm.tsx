@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CATEGORY_CONFIG, DIFFICULTY_CONFIG } from "../constants";
-import { logToDiscord } from "../lib/discord";
-import { supabase } from "../lib/supabase";
+import { logToDiscord } from "../api/discord";
+import { createQuest } from "../api/quests";
 import type { Category, Difficulty, Theme } from "../types";
 
 interface Props {
@@ -24,21 +24,15 @@ export const DeployForm = ({ theme, roomKey, onNotify }: Props) => {
     const expiresAt = timed
       ? new Date(Date.now() + timedMins * 60000).toISOString()
       : null;
-    const { error } = await supabase.from("quests").insert([
-      {
-        goal: goal.toUpperCase(),
-        penalty: penalty.toUpperCase(),
-        room_code: roomKey,
-        is_claimed: false,
-        difficulty,
-        category,
-        points: pts,
-        expires_at: expiresAt,
-        reactions: {},
-        comments: [],
-        is_archived: false,
-      },
-    ]);
+    const { error } = await createQuest({
+      goal: goal.toUpperCase(),
+      penalty: penalty.toUpperCase(),
+      room_code: roomKey,
+      difficulty,
+      category,
+      points: pts,
+      expires_at: expiresAt,
+    });
     if (!error) {
       setGoal("");
       setPenalty("");

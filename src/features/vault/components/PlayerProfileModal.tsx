@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { getRank, questPoints } from "../lib/utils";
+import { getRank, questPoints } from "../domain/quest";
 import type { Quest, Theme } from "../types";
 
 export const PlayerProfileModal = ({

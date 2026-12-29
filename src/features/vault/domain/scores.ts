@@ -1,5 +1,5 @@
 import type { Quest } from "../types";
-import { questPoints } from "./utils";
+import { questPoints } from "./quest";
 
 export const getScores = (quests: Quest[]) =>
   quests

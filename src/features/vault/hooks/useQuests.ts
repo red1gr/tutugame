@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { logToDiscord } from "../lib/discord";
-import { supabase } from "../lib/supabase";
-import { displayName, userMeta } from "../lib/utils";
+import { logToDiscord } from "../api/discord";
+import * as api from "../api/quests";
+import { displayName, userMeta } from "../domain/quest";
 import type { Quest, Theme } from "../types";
 
 interface Options {
@@ -25,12 +25,8 @@ export const useQuests = ({
 
   const fetchQuests = useCallback(async () => {
     if (!roomKey) return null;
-    const { data } = await supabase
-      .from("quests")
-      .select("*")
-      .eq("room_code", roomKey)
-      .order("created_at", { ascending: false });
-    return data as Quest[] | null;
+    const { data } = await api.listQuests(roomKey);
+    return data;
   }, [roomKey]);
 
   const syncData = useCallback(async () => {
@@ -41,22 +37,7 @@ export const useQuests = ({
   useEffect(() => {
     if (!active || !roomKey) return;
     void fetchQuests().then((data) => data && setQuests(data));
-    const ch = supabase
-      .channel(`room-${roomKey}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "quests",
-          filter: `room_code=eq.${roomKey}`,
-        },
-        () => void syncData()
-      )
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(ch);
-    };
+    return api.subscribeToRoom(roomKey, () => void syncData());
   }, [active, roomKey, fetchQuests, syncData]);
 
   const secureBounty = async (id: string, isDuo: boolean, partner: string) => {
@@ -73,11 +54,7 @@ export const useQuests = ({
     } else {
       update.partner_confirmed = true;
     }
-    const { error } = await supabase
-      .from("quests")
-      .update(update)
-      .eq("id", id)
-      .eq("is_claimed", false);
+    const { error } = await api.claimQuest(id, update);
     if (!error) {
       onNotify(isDuo ? `DUO REQUEST SENT TO ${partner}` : "MISSION SECURED");
       void logToDiscord(
@@ -92,16 +69,13 @@ export const useQuests = ({
   };
 
   const confirmDuo = async (id: string) => {
-    await supabase
-      .from("quests")
-      .update({ partner_confirmed: true })
-      .eq("id", id);
+    await api.updateQuest(id, { partner_confirmed: true });
     onNotify("DUO CONFIRMED");
     await syncData();
   };
 
   const terminateBounty = async (id: string) => {
-    await supabase.from("quests").delete().eq("id", id);
+    await api.deleteQuest(id);
     onNotify("MISSION TERMINATED");
     await syncData();
   };
@@ -114,12 +88,12 @@ export const useQuests = ({
     reactions[label] = users.includes(currentUserName)
       ? users.filter((name) => name !== currentUserName)
       : [...users, currentUserName];
-    await supabase.from("quests").update({ reactions }).eq("id", id);
+    await api.updateQuest(id, { reactions });
     await syncData();
   };
 
   const expireQuest = async (id: string) => {
-    await supabase.from("quests").update({ is_archived: true }).eq("id", id);
+    await api.updateQuest(id, { is_archived: true });
     await syncData();
   };
 

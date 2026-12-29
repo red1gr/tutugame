@@ -1,12 +1,11 @@
-import Game from "./components/game";
+import VaultPage from "@/features/vault/VaultPage";
 
-const App = () => {
-  return (
-    <div className="relative min-h-screen w-screen overflow-x-hidden">
-      <main>
-        <Game />
-      </main>
-    </div>
-  );
-};
+const App = () => (
+  <div className="relative min-h-screen w-screen overflow-x-hidden">
+    <main>
+      <VaultPage />
+    </main>
+  </div>
+);
+
 export default App;

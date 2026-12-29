@@ -1,5 +1,5 @@
 import type { User } from "@supabase/supabase-js";
-import { getRank, userMeta } from "../lib/utils";
+import { getRank, userMeta } from "../domain/quest";
 import type { Theme } from "../types";
 
 interface Props {

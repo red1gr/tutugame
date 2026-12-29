@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { supabase } from "../lib/supabase";
+import { signInWithGoogle } from "../api/auth";
 import type { Theme } from "../types";
 
 export const AuthScreen = ({ theme }: { theme: Theme }) => {
@@ -32,9 +32,7 @@ export const AuthScreen = ({ theme }: { theme: Theme }) => {
         <motion.button
           whileHover={{ scale: 1.05, boxShadow: `0 0 40px ${theme.hex}66` }}
           whileTap={{ scale: 0.95 }}
-          onClick={() =>
-            void supabase.auth.signInWithOAuth({ provider: "google" })
-          }
+          onClick={() => void signInWithGoogle()}
           className="flex items-center gap-4 rounded-full bg-white px-16 py-7 text-xl font-[900] uppercase tracking-widest text-black"
         >
           <span>LOGIN</span>

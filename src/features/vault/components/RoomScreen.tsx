@@ -1,6 +1,6 @@
 import type { User } from "@supabase/supabase-js";
 import { motion } from "framer-motion";
-import { userMeta } from "../lib/utils";
+import { userMeta } from "../domain/quest";
 import type { Theme } from "../types";
 
 interface Props {

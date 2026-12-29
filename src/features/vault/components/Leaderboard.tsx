@@ -1,4 +1,4 @@
-import { getRank } from "../lib/utils";
+import { getRank } from "../domain/quest";
 import type { Theme } from "../types";
 
 interface Props {

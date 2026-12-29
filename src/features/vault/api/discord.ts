@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { supabase } from "./client";
 import type { Theme } from "../types";
 
 // The webhook URL stays on the server: see supabase/functions/discord-log.

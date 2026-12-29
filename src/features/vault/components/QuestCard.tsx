@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CATEGORY_CONFIG, DIFFICULTY_CONFIG, REACTIONS } from "../constants";
-import { isPast } from "../lib/utils";
+import { isPast } from "../domain/quest";
 import type { Comment, Quest, Theme } from "../types";
 import { CountdownTimer, MissionTimer } from "./Timers";
 

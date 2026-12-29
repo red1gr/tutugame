@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { motion } from "framer-motion";
-import { supabase } from "../lib/supabase";
-import { displayName, userMeta } from "../lib/utils";
+import { updateQuest } from "../api/quests";
+import { displayName, userMeta } from "../domain/quest";
 import type { Comment, Quest } from "../types";
 
 export const CommentDrawer = ({
@@ -28,10 +28,7 @@ export const CommentDrawer = ({
       text: text.trim().toUpperCase(),
       created_at: new Date().toISOString(),
     };
-    await supabase
-      .from("quests")
-      .update({ comments: [...comments, newComment] })
-      .eq("id", quest.id);
+    await updateQuest(quest.id, { comments: [...comments, newComment] });
     setText("");
     onUpdate();
   };

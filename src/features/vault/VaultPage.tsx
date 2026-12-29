@@ -1,38 +1,32 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { AuthScreen } from "../features/vault/components/AuthScreen";
-import { CommentDrawer } from "../features/vault/components/CommentDrawer";
-import { DeployForm } from "../features/vault/components/DeployForm";
-import { GlobalDecorations } from "../features/vault/components/GlobalDecorations";
-import { Leaderboard } from "../features/vault/components/Leaderboard";
-import { MissionBoard } from "../features/vault/components/MissionBoard";
-import { PlayerProfileModal } from "../features/vault/components/PlayerProfileModal";
-import { RoomScreen } from "../features/vault/components/RoomScreen";
-import { ThemeSwitcher } from "../features/vault/components/ThemeSwitcher";
-import { UserCard } from "../features/vault/components/UserCard";
-import { THEMES } from "../features/vault/constants";
-import { useAuth } from "../features/vault/hooks/useAuth";
-import { useQuests } from "../features/vault/hooks/useQuests";
-import { logToDiscord } from "../features/vault/lib/discord";
-import { getScores } from "../features/vault/lib/scores";
-import { supabase } from "../features/vault/lib/supabase";
-import type { Quest, Theme } from "../features/vault/types";
+import { AuthScreen } from "./components/AuthScreen";
+import { CommentDrawer } from "./components/CommentDrawer";
+import { DeployForm } from "./components/DeployForm";
+import { GlobalDecorations } from "./components/GlobalDecorations";
+import { Leaderboard } from "./components/Leaderboard";
+import { MissionBoard } from "./components/MissionBoard";
+import { PlayerProfileModal } from "./components/PlayerProfileModal";
+import { RoomScreen } from "./components/RoomScreen";
+import { ThemeSwitcher } from "./components/ThemeSwitcher";
+import { UserCard } from "./components/UserCard";
+import { useAuth } from "./hooks/useAuth";
+import { useQuests } from "./hooks/useQuests";
+import { signOut } from "./api/auth";
+import { logToDiscord } from "./api/discord";
+import { getScores } from "./domain/scores";
+import { useNotification } from "./hooks/useNotification";
+import { useTheme } from "./hooks/useTheme";
+import { Toast } from "./components/Toast";
+import type { Quest } from "./types";
 
-const savedTheme = () =>
-  THEMES[localStorage.getItem("vault_theme") ?? ""] ?? THEMES.red;
-
-const VaultGame = () => {
+const VaultPage = () => {
   const { user, step, setStep } = useAuth();
   const [roomKey, setRoomKey] = useState("");
-  const [theme, setTheme] = useState<Theme>(savedTheme);
-  const [notification, setNotification] = useState<string | null>(null);
+  const { theme, changeTheme } = useTheme();
+  const { notification, notify } = useNotification();
   const [commentTarget, setCommentTarget] = useState<Quest | null>(null);
   const [profileTarget, setProfileTarget] = useState<string | null>(null);
-
-  const showNotification = (msg: string) => {
-    setNotification(msg.toUpperCase());
-    setTimeout(() => setNotification(null), 3000);
-  };
 
   const {
     quests,
@@ -48,19 +42,14 @@ const VaultGame = () => {
     active: step === "game",
     user,
     theme,
-    onNotify: showNotification,
+    onNotify: notify,
   });
 
   const scores = getScores(quests);
 
-  const changeTheme = (t: Theme) => {
-    setTheme(t);
-    localStorage.setItem("vault_theme", t.id);
-  };
-
   const handleLogout = async () => {
     await logToDiscord(theme, "DISCONNECT", "Agent initiated logout.");
-    await supabase.auth.signOut();
+    await signOut();
     setStep("auth");
   };
 
@@ -70,19 +59,7 @@ const VaultGame = () => {
     >
       <GlobalDecorations theme={theme} />
 
-      {/* Notification toast */}
-      <AnimatePresence>
-        {notification && (
-          <motion.div
-            initial={{ y: 50, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 50, opacity: 0 }}
-            className="fixed bottom-10 z-[100] rounded-[8px] bg-white px-6 py-3 text-xs font-black tracking-[0.3em] text-black shadow-[0_0_50px_rgba(255,255,255,0.2)]"
-          >
-            {notification}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Toast message={notification} />
 
       {/* Comment drawer */}
       <AnimatePresence>
@@ -147,11 +124,7 @@ const VaultGame = () => {
                 scores={scores}
                 onSelect={setProfileTarget}
               />
-              <DeployForm
-                theme={theme}
-                roomKey={roomKey}
-                onNotify={showNotification}
-              />
+              <DeployForm theme={theme} roomKey={roomKey} onNotify={notify} />
               <button
                 onClick={() => setStep("room")}
                 className="w-full py-2 text-[10px] font-black uppercase opacity-20 transition-all hover:opacity-60"
@@ -178,4 +151,4 @@ const VaultGame = () => {
   );
 };
 
-export default VaultGame;
+export default VaultPage;
