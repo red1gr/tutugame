@@ -1,6 +1,10 @@
-import { supabase } from "./client";
+import { getSupabase, isDemo } from "./client";
 
 export const signInWithGoogle = () =>
-  supabase.auth.signInWithOAuth({ provider: "google" });
+  getSupabase().auth.signInWithOAuth({ provider: "google" });
 
-export const signOut = () => supabase.auth.signOut();
+export const signOut = async () => {
+  // Leaving the demo reloads the app without the ?demo flag.
+  if (isDemo) window.location.assign(window.location.pathname);
+  else await getSupabase().auth.signOut();
+};

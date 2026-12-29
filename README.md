@@ -52,11 +52,20 @@ flowchart LR
 
 ```text
 src/features/vault/
-  api/          Every call to Supabase
+  api/          Supabase and demo data sources
   domain/       Scoring, ranks and board rules (unit tested)
   hooks/        State and side effects
   components/   Presentation
 ```
+
+## Try it without a backend
+
+```bash
+npm ci
+npm run dev
+```
+
+Open `http://localhost:5173/?demo`. The demo keeps its data in your browser.
 
 ## Running locally
 

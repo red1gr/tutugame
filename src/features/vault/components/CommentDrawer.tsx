@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { updateQuest } from "../api/quests";
+import { quests } from "../api/quests";
 import { displayName, titleCase, userMeta } from "../domain/quest";
 import { Modal } from "./Modal";
 import type { Comment, Quest } from "../types";
@@ -29,7 +29,7 @@ export const CommentDrawer = ({
       text: text.trim(),
       created_at: new Date().toISOString(),
     };
-    const { error } = await updateQuest(quest.id, {
+    const { error } = await quests.update(quest.id, {
       comments: [...comments, newComment],
     });
     setFailed(Boolean(error));

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CATEGORY_CONFIG, DIFFICULTY_CONFIG } from "../constants";
 import { logToDiscord } from "../api/discord";
-import { createQuest } from "../api/quests";
+import { quests } from "../api/quests";
 import type { Category, Difficulty, Theme } from "../types";
 
 interface Props {
@@ -24,7 +24,7 @@ export const DeployForm = ({ theme, roomKey, onNotify }: Props) => {
     const expiresAt = timed
       ? new Date(Date.now() + timedMins * 60000).toISOString()
       : null;
-    const { error } = await createQuest({
+    const { error } = await quests.create({
       goal: goal.trim(),
       penalty: penalty.trim(),
       room_code: roomKey,

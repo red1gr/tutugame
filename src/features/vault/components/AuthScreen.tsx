@@ -1,4 +1,5 @@
 import { signInWithGoogle } from "../api/auth";
+import { isConfigured } from "../api/client";
 
 export const AuthScreen = () => (
   <section className="max-w-3xl py-16 sm:py-28">
@@ -7,11 +8,18 @@ export const AuthScreen = () => (
       Set a goal, name the price for missing it, and let your friends keep
       score.
     </p>
-    <button
-      onClick={() => void signInWithGoogle()}
-      className="btn-primary mt-8 px-6 py-3 text-base"
-    >
-      Sign in with Google
-    </button>
+    <div className="mt-8 flex flex-wrap items-center gap-4">
+      {isConfigured && (
+        <button
+          onClick={() => void signInWithGoogle()}
+          className="btn-primary px-6 py-3 text-base"
+        >
+          Sign in with Google
+        </button>
+      )}
+      <a href="?demo" className={isConfigured ? "btn" : "btn-primary"}>
+        Try the demo
+      </a>
+    </div>
   </section>
 );

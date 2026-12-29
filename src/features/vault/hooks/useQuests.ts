@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { logToDiscord } from "../api/discord";
-import * as api from "../api/quests";
+import { quests as repo } from "../api/quests";
 import { displayName, titleCase, userMeta } from "../domain/quest";
 import type { Quest, Theme } from "../types";
 
@@ -30,7 +30,7 @@ export const useQuests = ({
 
   const fetchQuests = useCallback(async () => {
     if (!roomKey) return null;
-    const { data, error } = await api.listQuests(roomKey);
+    const { data, error } = await repo.list(roomKey);
     if (error) onNotify("Could not load missions. Check your connection.");
     return data;
   }, [roomKey, onNotify]);
@@ -45,7 +45,7 @@ export const useQuests = ({
     void fetchQuests().then(
       (data) => data && setLoaded({ room: roomKey, quests: data })
     );
-    return api.subscribeToRoom(roomKey, () => void syncData());
+    return repo.subscribe(roomKey, () => void syncData());
   }, [active, roomKey, fetchQuests, syncData]);
 
   const secureBounty = async (id: string, isDuo: boolean, partner: string) => {
@@ -67,7 +67,7 @@ export const useQuests = ({
     } else {
       update.partner_confirmed = true;
     }
-    const { error } = await api.claimQuest(id, update);
+    const { error } = await repo.claim(id, update);
     if (error) {
       onNotify("Could not mark it done. Try again.");
     } else {
@@ -88,16 +88,16 @@ export const useQuests = ({
   };
 
   const confirmDuo = async (id: string) => {
-    const { error } = await api.updateQuest(id, { partner_confirmed: true });
+    const { error } = await repo.update(id, { partner_confirmed: true });
     onNotify(error ? "Could not confirm. Try again." : "Duo confirmed");
     await syncData();
   };
 
   const terminateBounty = async (id: string) => {
-    const { data, error } = await api.deleteQuest(id);
+    const { data, error } = await repo.remove(id);
     // Row Level Security blocks a delete by matching no rows, without an error.
     if (error) onNotify("Could not delete the mission. Try again.");
-    else if (!data.length)
+    else if (!data?.length)
       onNotify("Only the creator can delete this mission.");
     else onNotify("Mission deleted");
     await syncData();
@@ -111,13 +111,13 @@ export const useQuests = ({
     reactions[label] = users.includes(currentUserName)
       ? users.filter((name) => name !== currentUserName)
       : [...users, currentUserName];
-    const { error } = await api.updateQuest(id, { reactions });
+    const { error } = await repo.update(id, { reactions });
     if (error) onNotify("Could not save your reaction.");
     await syncData();
   };
 
   const expireQuest = async (id: string) => {
-    await api.updateQuest(id, { is_archived: true });
+    await repo.update(id, { is_archived: true });
     await syncData();
   };
 
