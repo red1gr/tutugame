@@ -20,23 +20,31 @@ export const useQuests = ({
   theme,
   onNotify,
 }: Options) => {
-  const [quests, setQuests] = useState<Quest[]>([]);
+  const [loaded, setLoaded] = useState<{ room: string; quests: Quest[] }>({
+    room: "",
+    quests: [],
+  });
+  // Never show the previous room's quests while the next room is loading.
+  const quests = loaded.room === roomKey ? loaded.quests : [];
   const currentUserName = displayName(user);
 
   const fetchQuests = useCallback(async () => {
     if (!roomKey) return null;
-    const { data } = await api.listQuests(roomKey);
+    const { data, error } = await api.listQuests(roomKey);
+    if (error) onNotify("COULD NOT LOAD MISSIONS");
     return data;
-  }, [roomKey]);
+  }, [roomKey, onNotify]);
 
   const syncData = useCallback(async () => {
     const data = await fetchQuests();
-    if (data) setQuests(data);
-  }, [fetchQuests]);
+    if (data) setLoaded({ room: roomKey, quests: data });
+  }, [fetchQuests, roomKey]);
 
   useEffect(() => {
     if (!active || !roomKey) return;
-    void fetchQuests().then((data) => data && setQuests(data));
+    void fetchQuests().then(
+      (data) => data && setLoaded({ room: roomKey, quests: data })
+    );
     return api.subscribeToRoom(roomKey, () => void syncData());
   }, [active, roomKey, fetchQuests, syncData]);
 
@@ -63,12 +71,14 @@ export const useQuests = ({
     if (error) {
       onNotify("COULD NOT SECURE MISSION");
     } else {
-      onNotify(isDuo ? `DUO REQUEST SENT TO ${partner}` : "MISSION SECURED");
+      onNotify(
+        isDuo ? `DUO REQUEST SENT TO ${partnerName}` : "MISSION SECURED"
+      );
       void logToDiscord(
         theme,
         "MISSION SECURED",
         isDuo
-          ? `${currentUserName} + ${partner} (DUO PENDING)`
+          ? `${currentUserName} + ${partnerName} (DUO PENDING)`
           : currentUserName
       );
       await syncData();

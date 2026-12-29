@@ -1,7 +1,8 @@
 import { useState, type ComponentProps } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CATEGORY_CONFIG, DIFFICULTY_CONFIG } from "../constants";
-import { isPast, questPoints } from "../domain/quest";
+import { isArchived } from "../domain/board";
+import { questPoints } from "../domain/quest";
 import type { Category, Difficulty, Quest, Theme } from "../types";
 import { QuestCard } from "./QuestCard";
 
@@ -38,13 +39,11 @@ export const MissionBoard = ({
 
   const activeQuests = quests.filter(
     (q) =>
-      !q.is_archived &&
+      !isArchived(q) &&
       (filterCat === "ALL" || q.category === filterCat) &&
       (filterDiff === "ALL" || q.difficulty === filterDiff)
   );
-  const archivedQuests = quests.filter((q) =>
-    [q.is_archived, isPast(q.expires_at)].some(Boolean)
-  );
+  const archivedQuests = quests.filter(isArchived);
 
   return (
     <div className="space-y-4 lg:col-span-8">
