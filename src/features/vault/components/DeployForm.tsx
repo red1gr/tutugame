@@ -115,7 +115,7 @@ export const DeployForm = ({ theme, roomKey, onNotify }: Props) => {
           TIME LIMIT
         </button>
         {timed && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {[2, 5, 10, 15, 30, 60, 90, 120, 240].map((m) => (
               <button
                 key={m}

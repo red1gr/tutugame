@@ -1,8 +1,9 @@
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { CATEGORY_CONFIG, DIFFICULTY_CONFIG, REACTIONS } from "../constants";
+import { motion } from "framer-motion";
+import { CATEGORY_CONFIG, DIFFICULTY_CONFIG } from "../constants";
 import { isPast } from "../domain/quest";
-import type { Comment, Quest, Theme } from "../types";
+import type { Quest, Theme } from "../types";
+import { ClaimActions } from "./ClaimActions";
+import { ReactionBar } from "./ReactionBar";
 import { CountdownTimer, MissionTimer } from "./Timers";
 
 export const QuestCard = ({
@@ -26,14 +27,8 @@ export const QuestCard = ({
   onExpire: (id: string) => void;
   onConfirmDuo: (id: string) => void;
 }) => {
-  const [showReactions, setShowReactions] = useState(false);
-  const [duoPartner, setDuoPartner] = useState("");
-  const [showDuoInput, setShowDuoInput] = useState(false);
-
   const diff = DIFFICULTY_CONFIG[q.difficulty ?? "EASY"];
   const cat = q.category ? CATEGORY_CONFIG[q.category] : null;
-  const reactions: Record<string, string[]> = q.reactions ?? {};
-  const comments: Comment[] = q.comments ?? [];
   const isExpired = isPast(q.expires_at);
   const isDuoPending = q.is_claimed && q.duo_partner && !q.partner_confirmed;
   const isMyDuoConfirm =
@@ -103,57 +98,12 @@ export const QuestCard = ({
         </div>
       </div>
 
-      {/* Reactions row */}
-      <div className="flex flex-wrap items-center gap-2 px-6 pb-3">
-        {Object.entries(reactions).map(
-          ([label, users]) =>
-            users.length > 0 && (
-              <button
-                key={label}
-                onClick={() => onReact(q.id, label)}
-                className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-0.5 text-[10px] font-black uppercase transition-all hover:bg-white/10"
-              >
-                {label} <span className="ml-1 opacity-50">{users.length}</span>
-              </button>
-            )
-        )}
-        <button
-          onClick={() => setShowReactions((v) => !v)}
-          className="text-[10px] font-black uppercase opacity-30 transition-all hover:opacity-80"
-        >
-          + REACT
-        </button>
-        <button
-          onClick={() => onComment(q)}
-          className="ml-auto text-[10px] font-black uppercase opacity-30 transition-all hover:opacity-80"
-        >
-          INTEL ({comments.length})
-        </button>
-      </div>
-
-      <AnimatePresence>
-        {showReactions && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="flex flex-wrap gap-2 px-6 pb-3"
-          >
-            {REACTIONS.map((r) => (
-              <button
-                key={r}
-                onClick={() => {
-                  onReact(q.id, r);
-                  setShowReactions(false);
-                }}
-                className="rounded border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider transition-all hover:bg-white/15"
-              >
-                {r}
-              </button>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ReactionBar
+        reactions={q.reactions ?? {}}
+        commentCount={q.comments?.length ?? 0}
+        onReact={(label) => onReact(q.id, label)}
+        onComment={() => onComment(q)}
+      />
 
       {/* Duo confirmation banner */}
       {isMyDuoConfirm && (
@@ -170,54 +120,12 @@ export const QuestCard = ({
         </div>
       )}
 
-      {/* Action buttons */}
-      <div className="flex flex-wrap items-center gap-3 px-6 pb-5">
-        {!q.is_claimed && !isExpired && (
-          <>
-            <button
-              onClick={() => onSecure(q.id, false, "")}
-              className={`${theme.btn} rounded-[8px] px-8 py-4 text-xs font-black uppercase tracking-widest text-black`}
-            >
-              SECURE SOLO
-            </button>
-            {!showDuoInput ? (
-              <button
-                onClick={() => setShowDuoInput(true)}
-                className="rounded-[8px] border border-pink-500/30 bg-pink-600/20 px-8 py-4 text-xs font-black uppercase tracking-widest text-pink-400 transition-all hover:bg-pink-600/40"
-              >
-                DUO
-              </button>
-            ) : (
-              <div className="flex items-center gap-2">
-                <input
-                  value={duoPartner}
-                  onChange={(e) => setDuoPartner(e.target.value.toUpperCase())}
-                  className="w-36 rounded border border-pink-500/40 bg-white/5 px-3 py-2 text-xs font-black uppercase outline-none"
-                  placeholder="PARTNER NAME..."
-                />
-                <button
-                  onClick={() => {
-                    if (duoPartner) {
-                      onSecure(q.id, true, duoPartner);
-                      setShowDuoInput(false);
-                    }
-                  }}
-                  className="rounded bg-pink-600 px-4 py-2 text-xs font-black uppercase text-white"
-                >
-                  GO
-                </button>
-              </div>
-            )}
-          </>
-        )}
-        <button
-          onClick={() => onTerminate(q.id)}
-          aria-label="Delete mission"
-          className="ml-auto rounded-[8px] bg-white/5 px-5 py-4 text-xs font-black uppercase transition-all hover:bg-red-600"
-        >
-          X
-        </button>
-      </div>
+      <ClaimActions
+        theme={theme}
+        claimable={!q.is_claimed && !isExpired}
+        onSecure={(isDuo, partner) => onSecure(q.id, isDuo, partner)}
+        onTerminate={() => onTerminate(q.id)}
+      />
     </motion.div>
   );
 };
