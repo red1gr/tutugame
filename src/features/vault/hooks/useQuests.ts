@@ -72,7 +72,9 @@ export const useQuests = ({
       onNotify("Could not mark it done. Try again.");
     } else {
       onNotify(
-        isDuo ? `Duo request sent to ${titleCase(partnerName)}` : "Marked as done"
+        isDuo
+          ? `Duo request sent to ${titleCase(partnerName)}`
+          : "Marked as done"
       );
       void logToDiscord(
         theme,
@@ -95,7 +97,8 @@ export const useQuests = ({
     const { data, error } = await api.deleteQuest(id);
     // Row Level Security blocks a delete by matching no rows, without an error.
     if (error) onNotify("Could not delete the mission. Try again.");
-    else if (!data.length) onNotify("Only the creator can delete this mission.");
+    else if (!data.length)
+      onNotify("Only the creator can delete this mission.");
     else onNotify("Mission deleted");
     await syncData();
   };

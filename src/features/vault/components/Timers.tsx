@@ -11,11 +11,7 @@ export const MissionTimer = ({ startTime }: { startTime: string }) => {
     }, 1000);
     return () => clearInterval(interval);
   }, [startTime]);
-  return (
-    <span className="tabular-nums">
-      {elapsed}
-    </span>
-  );
+  return <span className="tabular-nums">{elapsed}</span>;
 };
 
 export const CountdownTimer = ({

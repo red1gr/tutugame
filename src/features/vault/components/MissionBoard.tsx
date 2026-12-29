@@ -68,9 +68,7 @@ export const MissionBoard = ({
               aria-label="Filter by category"
               className="field w-auto text-sm"
               value={filterCat}
-              onChange={(e) =>
-                setFilterCat(e.target.value as Category | "ALL")
-              }
+              onChange={(e) => setFilterCat(e.target.value as Category | "ALL")}
             >
               <option value="ALL">All categories</option>
               {(Object.keys(CATEGORY_CONFIG) as Category[]).map((c) => (
