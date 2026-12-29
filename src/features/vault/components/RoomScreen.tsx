@@ -1,11 +1,7 @@
 import type { User } from "@supabase/supabase-js";
-import { motion } from "framer-motion";
 import { userMeta } from "../domain/quest";
-import { Avatar } from "./Avatar";
-import type { Theme } from "../types";
 
 interface Props {
-  theme: Theme;
   user: User | null;
   roomKey: string;
   onRoomKeyChange: (key: string) => void;
@@ -14,76 +10,44 @@ interface Props {
 }
 
 export const RoomScreen = ({
-  theme,
   user,
   roomKey,
   onRoomKeyChange,
   onEnter,
   onLogout,
-}: Props) => {
-  return (
-    <motion.div
-      key="room"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="relative z-10 flex min-h-[100dvh] w-full flex-col items-center justify-center p-6"
+}: Props) => (
+  <section className="max-w-md py-16 sm:py-24">
+    <h1 className="display text-6xl">
+      Hi {userMeta(user).full_name?.split(" ")[0] ?? "there"}
+    </h1>
+    <form
+      className="mt-8"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (roomKey.trim()) onEnter();
+      }}
     >
-      <div className="flex w-full max-w-4xl flex-col items-center space-y-12">
-        <motion.div
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          className="flex flex-col items-center space-y-6 text-center"
-        >
-          <div className="relative">
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-              className="absolute -inset-4 rounded-full border-b-2 border-t-2 border-white/10"
-            />
-            <Avatar
-              user={user}
-              className={`mx-auto h-36 w-36 rounded-full border-2 ${theme.border} relative z-10`}
-            />
-          </div>
-          <div>
-            <h2 className="mb-2 text-xs font-black uppercase tracking-[0.1em] text-white/40">
-              SYSTEM IDENTITY VALIDATED
-            </h2>
-            <h1 className="text-4xl font-black uppercase italic tracking-tighter sm:text-7xl">
-              WELCOME,{" "}
-              <span className={theme.text}>
-                {userMeta(user).full_name?.split(" ")[0] ?? "AGENT"}
-              </span>
-            </h1>
-          </div>
-        </motion.div>
-        <div className="w-full max-w-lg space-y-6">
-          <input
-            type="text"
-            className="w-full border-b-2 border-white/10 bg-transparent p-8 text-center text-8xl font-black tracking-[0.3em] outline-none focus:border-white/40"
-            placeholder="0000"
-            value={roomKey}
-            onChange={(e) => onRoomKeyChange(e.target.value.toUpperCase())}
-          />
-          <div className="flex flex-col items-center space-y-8">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => roomKey && onEnter()}
-              className={`rounded-full px-20 py-6 ${theme.btn} text-2xl font-black uppercase text-black shadow-2xl`}
-            >
-              ENTER
-            </motion.button>
-            <button
-              onClick={onLogout}
-              className="text-[11px] font-black uppercase opacity-20 transition-all hover:text-red-500 hover:opacity-100"
-            >
-              DISCONNECT
-            </button>
-          </div>
-        </div>
+      <label htmlFor="room" className="font-semibold">
+        Room code
+      </label>
+      <p className="text-sm text-muted">
+        Friends who type the same code see the same missions.
+      </p>
+      <div className="mt-3 flex gap-2">
+        <input
+          id="room"
+          className="field display text-4xl"
+          placeholder="0000"
+          value={roomKey}
+          onChange={(e) => onRoomKeyChange(e.target.value.toUpperCase())}
+        />
+        <button type="submit" className="btn-primary whitespace-nowrap px-6">
+          Join room
+        </button>
       </div>
-    </motion.div>
-  );
-};
+    </form>
+    <button onClick={onLogout} className="link mt-8">
+      Sign out
+    </button>
+  </section>
+);

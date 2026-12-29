@@ -25,8 +25,8 @@ export const DeployForm = ({ theme, roomKey, onNotify }: Props) => {
       ? new Date(Date.now() + timedMins * 60000).toISOString()
       : null;
     const { error } = await createQuest({
-      goal: goal.toUpperCase(),
-      penalty: penalty.toUpperCase(),
+      goal: goal.trim(),
+      penalty: penalty.trim(),
       room_code: roomKey,
       difficulty,
       category,
@@ -34,11 +34,11 @@ export const DeployForm = ({ theme, roomKey, onNotify }: Props) => {
       expires_at: expiresAt,
     });
     if (error) {
-      onNotify("COULD NOT DEPLOY MISSION");
+      onNotify("Could not add the mission. Try again.");
     } else {
       setGoal("");
       setPenalty("");
-      onNotify("NEW MISSION DEPLOYED");
+      onNotify("Mission added");
       void logToDiscord(
         theme,
         "MISSION DEPLOYED",
@@ -48,93 +48,81 @@ export const DeployForm = ({ theme, roomKey, onNotify }: Props) => {
   };
 
   return (
-    <div className="space-y-4 rounded-[8px] border border-white/10 bg-black/40 p-6">
-      <h3 className="text-xs font-black uppercase opacity-40">
-        DEPLOY MISSION
-      </h3>
+    <form
+      id="new-mission"
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void deploy();
+      }}
+    >
+      <h2 className="border-b-2 border-ink pb-2 font-semibold">New mission</h2>
       <input
-        className="w-full rounded-[8px] border border-white/10 bg-white/5 p-4 text-sm font-black uppercase outline-none focus:border-white/40"
-        placeholder="OBJECTIVE..."
+        className="field"
+        aria-label="Goal"
+        placeholder="Goal, like run 5 km"
         value={goal}
         onChange={(e) => setGoal(e.target.value)}
       />
       <input
-        className="w-full rounded-[8px] border border-white/10 bg-white/5 p-4 text-sm font-black uppercase text-red-400 outline-none focus:border-red-500"
-        placeholder="PENALTY..."
+        className="field"
+        aria-label="Penalty"
+        placeholder="Penalty if you miss it"
         value={penalty}
         onChange={(e) => setPenalty(e.target.value)}
       />
-
-      {/* Difficulty */}
-      <div>
-        <p className="mb-2 text-[10px] font-black uppercase opacity-30">
-          DIFFICULTY
-        </p>
-        <div className="grid grid-cols-2 gap-2">
-          {(Object.keys(DIFFICULTY_CONFIG) as Difficulty[]).map((d) => (
-            <button
-              key={d}
-              onClick={() => setDifficulty(d)}
-              className={`rounded border px-3 py-2 text-[10px] font-black uppercase transition-all ${difficulty === d ? DIFFICULTY_CONFIG[d].color : "border-white/10 opacity-30 hover:opacity-60"}`}
-            >
-              {d} (+{DIFFICULTY_CONFIG[d].points})
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Category */}
-      <div>
-        <p className="mb-2 text-[10px] font-black uppercase opacity-30">
-          CATEGORY
-        </p>
-        <div className="grid grid-cols-3 gap-1.5">
-          {(Object.keys(CATEGORY_CONFIG) as Category[]).map((c) => (
-            <button
-              key={c}
-              onClick={() => setCategory(c)}
-              className={`rounded border py-2 text-[10px] font-black uppercase transition-all ${category === c ? `${CATEGORY_CONFIG[c].color} bg-current/10 border-current` : "border-white/10 opacity-30 hover:opacity-60"}`}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Time limit */}
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          onClick={() => setTimed((v) => !v)}
-          className={`flex items-center gap-2 text-[10px] font-black uppercase transition-all ${timed ? "text-amber-400" : "opacity-30 hover:opacity-60"}`}
-        >
-          <div
-            className={`flex h-4 w-4 items-center justify-center rounded border-2 ${timed ? "border-amber-400 bg-amber-400/20" : "border-white/20"}`}
+      <div className="flex flex-wrap gap-1">
+        {(Object.keys(DIFFICULTY_CONFIG) as Difficulty[]).map((d) => (
+          <button
+            type="button"
+            key={d}
+            onClick={() => setDifficulty(d)}
+            aria-pressed={difficulty === d}
+            className="chip"
           >
-            {timed && <div className="h-2 w-2 rounded-sm bg-amber-400" />}
-          </div>
-          TIME LIMIT
-        </button>
-        {timed && (
-          <div className="flex flex-wrap items-center gap-2">
-            {[2, 5, 10, 15, 30, 60, 90, 120, 240].map((m) => (
-              <button
-                key={m}
-                onClick={() => setTimedMins(m)}
-                className={`rounded px-2 py-1 text-[10px] font-black transition-all ${timedMins === m ? "bg-amber-400 text-black" : "opacity-40 hover:opacity-80"}`}
-              >
-                {m}M
-              </button>
-            ))}
-          </div>
-        )}
+            {DIFFICULTY_CONFIG[d].label} +{DIFFICULTY_CONFIG[d].points}
+          </button>
+        ))}
       </div>
-
-      <button
-        onClick={() => void deploy()}
-        className={`w-full ${theme.btn} rounded-[8px] py-4 text-sm font-black uppercase tracking-widest text-black`}
-      >
-        DEPLOY
+      <div className="flex flex-wrap gap-1">
+        {(Object.keys(CATEGORY_CONFIG) as Category[]).map((c) => (
+          <button
+            type="button"
+            key={c}
+            onClick={() => setCategory(c)}
+            aria-pressed={category === c}
+            className="chip"
+          >
+            {CATEGORY_CONFIG[c].label}
+          </button>
+        ))}
+      </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={timed}
+          onChange={(e) => setTimed(e.target.checked)}
+          className="h-4 w-4 accent-[var(--accent)]"
+        />
+        Add a time limit
+      </label>
+      {timed && (
+        <select
+          className="field"
+          aria-label="Time limit"
+          value={timedMins}
+          onChange={(e) => setTimedMins(Number(e.target.value))}
+        >
+          {[2, 5, 10, 15, 30, 60, 90, 120, 240].map((m) => (
+            <option key={m} value={m}>
+              {m} minutes
+            </option>
+          ))}
+        </select>
+      )}
+      <button type="submit" className="btn-primary w-full py-3">
+        Add mission
       </button>
-    </div>
+    </form>
   );
 };

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { logToDiscord } from "../api/discord";
 import * as api from "../api/quests";
-import { displayName, userMeta } from "../domain/quest";
+import { displayName, titleCase, userMeta } from "../domain/quest";
 import type { Quest, Theme } from "../types";
 
 interface Options {
@@ -31,7 +31,7 @@ export const useQuests = ({
   const fetchQuests = useCallback(async () => {
     if (!roomKey) return null;
     const { data, error } = await api.listQuests(roomKey);
-    if (error) onNotify("COULD NOT LOAD MISSIONS");
+    if (error) onNotify("Could not load missions. Check your connection.");
     return data;
   }, [roomKey, onNotify]);
 
@@ -53,7 +53,7 @@ export const useQuests = ({
     if (!q || q.is_claimed) return;
     const partnerName = partner.trim().toUpperCase();
     if (isDuo && partnerName === currentUserName) {
-      onNotify("PICK ANOTHER PARTNER");
+      onNotify("Pick someone else as your partner.");
       return;
     }
     const update: Partial<Quest> = {
@@ -69,10 +69,10 @@ export const useQuests = ({
     }
     const { error } = await api.claimQuest(id, update);
     if (error) {
-      onNotify("COULD NOT SECURE MISSION");
+      onNotify("Could not mark it done. Try again.");
     } else {
       onNotify(
-        isDuo ? `DUO REQUEST SENT TO ${partnerName}` : "MISSION SECURED"
+        isDuo ? `Duo request sent to ${titleCase(partnerName)}` : "Marked as done"
       );
       void logToDiscord(
         theme,
@@ -87,16 +87,16 @@ export const useQuests = ({
 
   const confirmDuo = async (id: string) => {
     const { error } = await api.updateQuest(id, { partner_confirmed: true });
-    onNotify(error ? "COULD NOT CONFIRM DUO" : "DUO CONFIRMED");
+    onNotify(error ? "Could not confirm. Try again." : "Duo confirmed");
     await syncData();
   };
 
   const terminateBounty = async (id: string) => {
     const { data, error } = await api.deleteQuest(id);
     // Row Level Security blocks a delete by matching no rows, without an error.
-    if (error) onNotify("COULD NOT TERMINATE MISSION");
-    else if (!data.length) onNotify("ONLY THE CREATOR CAN DELETE");
-    else onNotify("MISSION TERMINATED");
+    if (error) onNotify("Could not delete the mission. Try again.");
+    else if (!data.length) onNotify("Only the creator can delete this mission.");
+    else onNotify("Mission deleted");
     await syncData();
   };
 
@@ -109,7 +109,7 @@ export const useQuests = ({
       ? users.filter((name) => name !== currentUserName)
       : [...users, currentUserName];
     const { error } = await api.updateQuest(id, { reactions });
-    if (error) onNotify("COULD NOT SAVE REACTION");
+    if (error) onNotify("Could not save your reaction.");
     await syncData();
   };
 

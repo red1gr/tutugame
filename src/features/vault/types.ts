@@ -1,16 +1,6 @@
 export interface Theme {
   id: string;
   hex: string;
-  bg: string;
-  accent: string;
-  text: string;
-  border: string;
-  focus: string;
-  gradient: string;
-  btn: string;
-  glow: string;
-  titleGradient: string;
-  nebula: string;
 }
 
 export type Difficulty = "EASY" | "MEDIUM" | "HARD";

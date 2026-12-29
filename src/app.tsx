@@ -1,11 +1,9 @@
 import VaultPage from "@/features/vault/VaultPage";
 
 const App = () => (
-  <div className="relative min-h-screen w-screen overflow-x-hidden">
-    <main>
-      <VaultPage />
-    </main>
-  </div>
+  <main>
+    <VaultPage />
+  </main>
 );
 
 export default App;

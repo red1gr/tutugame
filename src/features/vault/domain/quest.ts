@@ -20,3 +20,7 @@ export const displayName = (user: User | null) =>
   (
     [userMeta(user).full_name, user?.email].find(Boolean) ?? "AGENT"
   ).toUpperCase();
+
+/** Names and ranks are stored in capitals; show them in title case. */
+export const titleCase = (value: string) =>
+  value.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());

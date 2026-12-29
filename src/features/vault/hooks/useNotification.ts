@@ -9,7 +9,7 @@ export const useNotification = () => {
   // A new message restarts the timer, so it is never cut short by an old one.
   const notify = useCallback((message: string) => {
     window.clearTimeout(timeout.current);
-    setNotification(message.toUpperCase());
+    setNotification(message);
     timeout.current = window.setTimeout(
       () => setNotification(null),
       DURATION_MS

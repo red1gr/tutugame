@@ -7,12 +7,12 @@ export const MissionTimer = ({ startTime }: { startTime: string }) => {
       const diff = Math.floor(
         (Date.now() - new Date(startTime).getTime()) / 1000
       );
-      setElapsed(`${Math.floor(diff / 60)}M ${diff % 60}S`);
+      setElapsed(`Added ${Math.floor(diff / 60)} min ago`);
     }, 1000);
     return () => clearInterval(interval);
   }, [startTime]);
   return (
-    <span className="font-mono text-[10px] tracking-widest opacity-60">
+    <span className="tabular-nums">
       {elapsed}
     </span>
   );
@@ -37,21 +37,21 @@ export const CountdownTimer = ({
         (new Date(expiresAt).getTime() - Date.now()) / 1000
       );
       if (diff <= 0) {
-        setRemaining("EXPIRED");
+        setRemaining("Expired");
         onExpireRef.current();
         clearInterval(interval);
         return;
       }
       const m = Math.floor(diff / 60),
         s = diff % 60;
-      setRemaining(`T- ${m}:${s.toString().padStart(2, "0")}`);
+      setRemaining(`${m}:${s.toString().padStart(2, "0")} left`);
       setCritical(diff < 60);
     }, 1000);
     return () => clearInterval(interval);
   }, [expiresAt]);
   return (
     <span
-      className={`font-mono text-xs font-black tracking-widest ${critical ? "animate-pulse text-red-500" : "text-amber-400"}`}
+      className={`font-semibold tabular-nums ${critical ? "text-accent" : "text-ink"}`}
     >
       {remaining}
     </span>

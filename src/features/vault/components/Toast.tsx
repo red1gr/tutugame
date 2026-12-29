@@ -1,17 +1,12 @@
-import { AnimatePresence, motion } from "framer-motion";
-
 export const Toast = ({ message }: { message: string | null }) => (
-  <AnimatePresence>
+  <div
+    role="status"
+    className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4"
+  >
     {message && (
-      <motion.div
-        role="status"
-        initial={{ y: 50, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 50, opacity: 0 }}
-        className="fixed bottom-10 z-[100] rounded-[8px] bg-white px-6 py-3 text-xs font-black tracking-[0.3em] text-black shadow-[0_0_50px_rgba(255,255,255,0.2)]"
-      >
+      <p className="bg-ink px-4 py-3 text-sm font-semibold text-white">
         {message}
-      </motion.div>
+      </p>
     )}
-  </AnimatePresence>
+  </div>
 );
