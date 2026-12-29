@@ -1,6 +1,7 @@
 import type { User } from "@supabase/supabase-js";
 import { motion } from "framer-motion";
 import { userMeta } from "../domain/quest";
+import { Avatar } from "./Avatar";
 import type { Theme } from "../types";
 
 interface Props {
@@ -40,10 +41,9 @@ export const RoomScreen = ({
               transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
               className="absolute -inset-4 rounded-full border-b-2 border-t-2 border-white/10"
             />
-            <img
-              src={userMeta(user).avatar_url}
-              className={`mx-auto h-36 w-36 rounded-full border-2 ${theme.border} relative z-10 object-cover`}
-              alt=""
+            <Avatar
+              user={user}
+              className={`mx-auto h-36 w-36 rounded-full border-2 ${theme.border} relative z-10`}
             />
           </div>
           <div>
