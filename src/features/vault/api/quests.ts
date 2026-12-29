@@ -36,7 +36,7 @@ export const claimQuest = (id: string, changes: Partial<Quest>) =>
   updateQuest(id, changes).eq("is_claimed", false);
 
 export const deleteQuest = (id: string) =>
-  supabase.from(TABLE).delete().eq("id", id);
+  supabase.from(TABLE).delete().eq("id", id).select("id");
 
 /** Calls `onChange` on every change in the room. Returns an unsubscribe. */
 export const subscribeToRoom = (roomKey: string, onChange: () => void) => {

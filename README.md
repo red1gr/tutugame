@@ -37,12 +37,13 @@ Enable the Google provider under Authentication in your Supabase project.
 
 ## Database
 
-The app reads and writes one table, `quests`, with Realtime enabled. Its columns
-match the `Quest` type in [`types.ts`](src/features/vault/types.ts).
+Run [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL Editor. It
+creates the `quests` table, enables Realtime and sets Row Level Security:
 
-The schema and Row Level Security policies are not part of this repository.
-The anon key is public, so enable RLS and restrict who can update and delete
-rows before exposing a deployment.
+- Only signed-in players can read and write.
+- Only the creator of a mission can delete it.
+- Any signed-in player can still update any mission, in any room. Tighten this
+  with database functions before opening the app to people you do not trust.
 
 ## Discord logging (optional)
 

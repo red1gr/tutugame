@@ -92,8 +92,11 @@ export const useQuests = ({
   };
 
   const terminateBounty = async (id: string) => {
-    const { error } = await api.deleteQuest(id);
-    onNotify(error ? "COULD NOT TERMINATE MISSION" : "MISSION TERMINATED");
+    const { data, error } = await api.deleteQuest(id);
+    // Row Level Security blocks a delete by matching no rows, without an error.
+    if (error) onNotify("COULD NOT TERMINATE MISSION");
+    else if (!data.length) onNotify("ONLY THE CREATOR CAN DELETE");
+    else onNotify("MISSION TERMINATED");
     await syncData();
   };
 
